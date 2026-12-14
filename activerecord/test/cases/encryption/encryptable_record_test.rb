@@ -100,6 +100,17 @@ class ActiveRecord::Encryption::EncryptableRecordTest < ActiveRecord::Encryption
     assert_encrypted_attribute(traffic_light, :state, states)
   end
 
+  test "reading a NULL serialized attribute doesn't mark the record changed, whichever is declared first" do
+    [EncryptedTrafficLight, EncryptedFirstTrafficLight].each do |klass|
+      id = klass.create!(long_state: ["green"]).id
+      klass.where(id: id).update_all(state: nil)
+      traffic_light = klass.find(id)
+
+      assert_equal [], traffic_light.state, klass.name
+      assert_not traffic_light.changed?, "#{klass.name} changes: #{traffic_light.changes}"
+    end
+  end
+
   test "encrypts store attributes with accessors" do
     traffic_light = EncryptedTrafficLightWithStoreState.create!(color: "red", long_state: ["green", "red"])
     assert_equal "red", traffic_light.color

@@ -57,7 +57,7 @@ module ActiveRecord
       end
 
       def changed_in_place?(raw_old_value, new_value)
-        old_value = raw_old_value.nil? ? nil : deserialize(raw_old_value)
+        old_value = raw_old_value.nil? ? cast_type.deserialize(nil) : deserialize(raw_old_value)
         old_value != new_value
       end
 
